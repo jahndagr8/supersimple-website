@@ -71,7 +71,7 @@
 
     .timeline {
       position: relative;
-      padding: 30vh 24px 60vh 64px;
+      padding: 20vh 24px 40vh 64px;
       order: 1;
     }
     /* vertical line */
@@ -87,7 +87,7 @@
 
     .stop {
       position: relative;
-      margin-bottom: 55vh;
+      margin-bottom: 28vh;
       background: var(--card);
       border-radius: 14px;
       padding: 18px 20px;
@@ -178,7 +178,7 @@
       .timeline { padding: 8vh 16px 40vh 52px; }
       .timeline::before { left: 24px; }
       .stop::before { left: -35px; }
-      .stop { margin-bottom: 35vh; }
+      .stop { margin-bottom: 18vh; }
     }
   </style>
 </head>
@@ -265,14 +265,18 @@
       scrollWheelZoom: false   // so scrolling the page scrolls the timeline, not the map
     });
     L.control.zoom({ position: "bottomright" }).addTo(map);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-      attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS',
-      maxZoom: 19
+    // Satellite imagery with a transparent layer of place names on top.
+    // updateWhenZooming: false loads tiles once a flight lands instead of at every zoom step.
+    const tileOptions = { maxZoom: 19, updateWhenZooming: false, keepBuffer: 4 };
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      ...tileOptions,
+      attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, Maxar, Earthstar Geographics'
     }).addTo(map);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", tileOptions).addTo(map);
 
     // Faint dashed route through every stop, plus a solid line for the part already traveled
     const allPoints = STOPS.map(s => [s.lat, s.lng]);
-    L.polyline(allPoints, { color: "#999", weight: 2, dashArray: "6 8", opacity: .6 }).addTo(map);
+    L.polyline(allPoints, { color: "#ffffff", weight: 2, dashArray: "6 8", opacity: .6 }).addTo(map);
     const traveled = L.polyline([], { color: "#ff453a", weight: 3 }).addTo(map);
 
     // Build the timeline cards and the map markers
@@ -292,7 +296,8 @@
       `;
       timeline.appendChild(card);
 
-      const cover = s.photos[0];
+      // Pins use small square thumbnails (pics/thumbs/<n>.jpg) instead of the full photo
+      const cover = s.photos[0] ? s.photos[0].replace("pics/", "pics/thumbs/") : null;
       const icon = L.divIcon({
         className: "",
         html: `<div class="photo-pin ${cover ? "" : "no-photo"}" ${cover ? `style="background-image:url('${cover}')"` : ""}></div>`,
