@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -318,7 +318,7 @@
       markers.forEach((m, j) => m.getElement()?.classList.toggle("is-active", j === i));
       traveled.setLatLngs(allPoints.slice(0, i + 1));
 
-      map.flyTo([s.lat, s.lng], s.zoom || 11, { duration: 1.8 });
+      map.flyTo([s.lat, s.lng], s.zoom || 11, { duration: 3.6 });
     }
 
     const observer = new IntersectionObserver(entries => {
